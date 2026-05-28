@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexScrape Pro | Enterprise Scraper & Aggregator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;1,300&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+    <!-- Dashboard Logic Script -->
+    <script src="/static/app.js" defer></script>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Top Navigation Bar -->
+        <nav class="nav-bar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <span class="logo-inner">A</span>
+                </div>
+                <div class="brand-text">
+                    <h2>ApexScrape <span>PRO</span></h2>
+                    <p>Hierarchical Data Mining Suite</p>
+                </div>
+            </div>
+            
+            <div class="nav-status-panel">
+                <div class="status-badge" id="system-status-container">
+                    <span class="status-dot idle" id="status-pulse"></span>
+                    <span class="status-text" id="status-text">System Idle</span>
+                </div>
+                <div class="divider"></div>
+                <div class="system-time">
+                    <span class="time-label">LOCAL RUNTIME</span>
+                    <span class="time-value" id="metric-time">0.0s</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Workspace Grid -->
+        <div class="workspace-grid">
+            
+            <!-- Left Panel: Configuration Hub -->
+            <aside class="sidebar-panel">
+                <div class="glass-card config-card">
+                    <div class="card-header">
+                        <div class="header-icon config-icon"></div>
+                        <div>
+                            <h3>Configuration Hub</h3>
+                            <p>Define crawling target & constraints</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form id="scraper-config-form">
+                            <div class="form-section">
+                                <label for="target-mode">Data Source Mode</label>
+                                <select id="target-mode" class="glass-select">
+                                    <option value="mock">Simulated Directory (Multi-Level)</option>
+                                    <option value="live">Live Web Link Crawler</option>
+                                </select>
+                            </div>
+
+                            <div class="form-section url-group hidden" id="url-config-group">
+                                <label for="start-url">Root Entry URL</label>
+                                <input type="url" id="start-url" class="glass-input" placeholder="https://example.com/directory" value="https://news.ycombinator.com">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-section">
+                                    <label for="max-records">Max Records Limit</label>
+                                    <input type="number" id="max-records" class="glass-input" min="5" max="5000" value="100">
+                                </div>
+                                <div class="form-section">
+                                    <label for="request-delay">Delay (seconds)</label>
+                                    <input type="number" id="request-delay" class="glass-input" step="0.1" min="0.1" max="10" value="0.3">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-section">
+                                    <label for="retries">Max Retry Attempts</label>
+                                    <input type="number" id="retries" class="glass-input" min="1" max="5" value="3">
+                                </div>
+                            </div>
+
+                            <div class="form-section checkbox-section">
+                                <label class="glass-checkbox-label">
+                                    <input type="checkbox" id="use-selenium" class="glass-checkbox">
+                                    <span class="checkmark"></span>
+                                    <div class="checkbox-text">
+                                        <strong>Enable Selenium rendering</strong>
+                                        <p>Executes JS loads & infinite scrolls</p>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" id="btn-start" class="btn-launch">
+                                    <span class="btn-ripple"></span>
+                                    <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                                    Launch Mining Task
+                                </button>
+                                <button type="button" id="btn-stop" class="btn-abort" disabled>
+                                    <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                    Force Stop
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Panel: Dynamic Operation Center -->
+            <main class="content-panel">
+                
+                <!-- Metrics Bar -->
+                <div class="metrics-container">
+                    <div class="metric-glass-card">
+                        <div class="m-icon m-blue"></div>
+                        <div class="m-info">
+                            <span class="m-val" id="metric-discovered">0</span>
+                            <span class="m-lbl">Discovered URLs</span>
+                        </div>
+                    </div>
+                    <div class="metric-glass-card">
+                        <div class="m-icon m-cyan"></div>
+                        <div class="m-info">
+                            <span class="m-val" id="metric-scraped">0</span>
+                            <span class="m-lbl">Pages Scraped</span>
+                        </div>
+                    </div>
+                    <div class="metric-glass-card">
+                        <div class="m-icon m-green"></div>
+                        <div class="m-info">
+                            <span class="m-val" id="metric-records">0</span>
+                            <span class="m-lbl">Parsed Records</span>
+                        </div>
+                    </div>
+                    <div class="metric-glass-card">
+                        <div class="m-icon m-purple"></div>
+                        <div class="m-info">
+                            <span class="m-val" id="metric-success">100.0%</span>
+                            <span class="m-lbl">Success Rate</span>
+                        </div>
+                    </div>
+                    <div class="metric-glass-card">
+                        <div class="m-icon m-red"></div>
+                        <div class="m-info">
+                            <span class="m-val" id="metric-errors">0</span>
+                            <span class="m-lbl">Faults Checked</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Logs and Analytics Grid -->
+                <div class="dashboard-split-grid">
+                    
+                    <!-- Console panel -->
+                    <div class="glass-card operations-card">
+                        <div class="card-header">
+                            <div class="header-title-row">
+                                <div>
+                                    <h3>Live Operation Terminal</h3>
+                                    <p>Asynchronous worker stdout feed</p>
+                                </div>
+                                <div class="terminal-ctrls">
+                                    <input type="text" id="log-filter" placeholder="Filter console...">
+                                    <button id="btn-clear-logs" class="btn-clear">Clear</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body console-wrapper">
+                            <div class="console-screen" id="terminal-console">
+                                <div class="terminal-line system-line">[SYSTEM] Terminal initialized. Load configurations and click Launch Scraper.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Panel -->
+                    <div class="glass-card visualization-card">
+                        <div class="card-header">
+                            <h3>Aggregated Metrics Chart</h3>
+                            <p>Real-time data categories breakdown</p>
+                        </div>
+                        <div class="card-body chart-wrapper">
+                            <div class="chart-container">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Grid Container -->
+                <div class="glass-card database-card">
+                    <div class="card-header">
+                        <div class="header-action-row">
+                            <div>
+                                <h3>Normalized Aggregator Database</h3>
+                                <p>Cleaned, validated, and formatted database entries</p>
+                            </div>
+                            <div class="db-actions">
+                                <input type="text" id="table-search" placeholder="Quick search table...">
+                                <div class="export-buttons">
+                                    <button id="btn-export-csv" class="btn-dl" disabled>
+                                        Export CSV
+                                    </button>
+                                    <button id="btn-export-json" class="btn-dl" disabled>
+                                        Export JSON
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body table-wrapper">
+                        <div class="table-scroll">
+                            <table id="dataset-table">
+                                <thead>
+                                    <tr>
+                                        <th>Company Identity</th>
+                                        <th>Category</th>
+                                        <th>Rating Score</th>
+                                        <th>Employee Count</th>
+                                        <th>Headquarters</th>
+                                        <th>Contact Address</th>
+                                        <th>Source Reference</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataset-table-body">
+                                    <tr class="empty-row">
+                                        <td colspan="7">Ready for extraction. Launch mining task to populate records database.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+</body>
+</html>

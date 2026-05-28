@@ -6,6 +6,13 @@ The application is built to handle complex, multi-level hierarchical sites (Cate
 
 ---
 
+## 🌐 Live Deployment & Repository
+
+*   **Live App Dashboard**: **[web-data-scraper-and-aggregator-production.up.railway.app](https://web-data-scraper-and-aggregator-production.up.railway.app)**
+*   **GitHub Repository**: **[github.com/Shri5Ambare/Web-Data-Scraper-and-Aggregator](https://github.com/Shri5Ambare/Web-Data-Scraper-and-Aggregator)**
+
+---
+
 ## 📸 Dashboard Preview
 
 The dashboard features a futuristic, dark space-themed interface with:

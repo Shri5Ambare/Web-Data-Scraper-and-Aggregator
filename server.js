@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const url = require('url');
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 const STATIC_DIR = path.join(__dirname, 'static');
 
 // Scraper state
@@ -344,9 +344,9 @@ const server = http.createServer((req, res) => {
     });
 });
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, '0.0.0.0', () => {
     console.log("--------------------------------------------------");
     console.log(` Web Data Scraper & Aggregator Node Server Online`);
-    console.log(` Running at http://127.0.0.1:${PORT}/`);
+    console.log(` Running at http://0.0.0.0:${PORT}/`);
     console.log("--------------------------------------------------");
 });
